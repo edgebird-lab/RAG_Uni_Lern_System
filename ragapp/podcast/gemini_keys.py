@@ -20,7 +20,7 @@ class KeyChoiceError(ValueError):
 
 
 def _data() -> Path:
-    from ragapp.config import DATA_DIR
+    from ..config import DATA_DIR          # own package (relative: works without an installed ragapp)
     return Path(DATA_DIR)
 
 
