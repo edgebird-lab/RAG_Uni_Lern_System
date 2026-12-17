@@ -133,6 +133,8 @@ STAGE = ((re.compile(r"lange\s+pause", re.I), "<long pause>"), (re.compile(r"pau
 
 def stage_to_tag(match: "re.Match[str]") -> str:
     inner = match.group(1)
+    if inner.strip().lower() in KNOWN_TAGS:                   # |chuckle|: an English tag written as a reaction
+        return f" <{inner.strip().lower()}> "
     for pattern, tag in STAGE:
         if pattern.search(inner):
             return f" {tag} "

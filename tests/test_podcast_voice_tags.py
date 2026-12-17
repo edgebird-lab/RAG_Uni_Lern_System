@@ -74,3 +74,9 @@ def test_german_stage_directions_between_bars_become_tags():
     assert keep_known_tags("Na ja |lacht| genau.") == "Na ja <laugh> genau."
     assert keep_known_tags("Puh |(seufzt)| okay. |lange Pause| Weiter.") == "Puh <sigh> okay. <long pause> Weiter."
     assert keep_known_tags("Das kostet |echt?| richtig viel |mhm|.") == "Das kostet |echt?| richtig viel |mhm|."
+
+
+def test_english_tag_names_between_bars_become_tags():
+    from ragapp.podcast.schema import keep_known_tags
+    assert keep_known_tags("Teuer. |chuckle| Und weg. |Sigh| Na gut.") == "Teuer. <chuckle> Und weg. <sigh> Na gut."
+    assert keep_known_tags("Echt |ach so| klar.") == "Echt |ach so| klar."
