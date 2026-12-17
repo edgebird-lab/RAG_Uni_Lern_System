@@ -73,14 +73,18 @@ def _save(model: str, entry: dict) -> None:
 
 def status(model: str) -> Status:
     from ragapp.config import settings
+    from ragapp.podcast import gemini_keys
     entry = _load(model)
-    configured = max(0, int(settings.PODCAST_GEMINI_DAILY_LIMIT))
+    configured = 0 if gemini_keys.is_paid() else max(0, int(settings.PODCAST_GEMINI_DAILY_LIMIT))   # paid: no limit
     limit = (entry.get("limit") or configured) if configured else 0
     midnight = datetime.combine(_now().date() + timedelta(days=1), time(), ZONE)
     return Status(entry.get("used", 0), limit, midnight.astimezone(), entry.get("confirmed", False))
 
 
 def count(model: str) -> None:
+    from ragapp.podcast import gemini_keys
+    if gemini_keys.is_paid():                 # the daily count belongs to the free key only
+        return
     entry = _load(model)
     _save(model, {**entry, "used": entry.get("used", 0) + 1})
 
@@ -94,7 +98,10 @@ def daily_limit(text: str) -> Optional[int]:
 
 
 def reached(model: str, limit: int) -> None:
-    """Google says: nothing left today."""
+    """Google says: nothing left today (only recorded for the free key)."""
+    from ragapp.podcast import gemini_keys
+    if gemini_keys.is_paid():
+        return
     known = limit or status(model).limit
     _save(model, {"limit": limit, "used": max(known, _load(model).get("used", 0)), "confirmed": True})
 

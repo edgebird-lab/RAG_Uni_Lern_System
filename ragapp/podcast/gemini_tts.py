@@ -9,7 +9,6 @@ import base64
 import hashlib
 import io
 import json
-import os
 import re
 import time
 import urllib.error
@@ -18,7 +17,7 @@ import wave
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from ragapp.podcast import gemini_pack, quota
+from ragapp.podcast import gemini_keys, gemini_pack, quota
 from ragapp.podcast.schema import TAG, PodcastError, Transcript, Turn, spoken_only
 from ragapp.podcast.voices import Progress, speak_numbers
 
@@ -37,17 +36,12 @@ ACCENT = "Hochdeutsch"
 
 
 def _key_file() -> Path:
-    from ragapp.config import DATA_DIR
-    return DATA_DIR / "gemini.key"
+    return gemini_keys.key_file(gemini_keys.chosen())
 
 
 def load_key() -> str:
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
-        try:
-            key = _key_file().read_text(encoding="utf-8").strip()
-        except (OSError, UnicodeDecodeError):
-            key = ""
+    """Key of the chosen slot (free or paid, gemini_keys.py); GEMINI_API_KEY overrides it."""
+    key = gemini_keys.current_key()
     if not key:
         raise PodcastError(f"Der Gemini-Schlüssel fehlt. Speichere ihn in {_key_file()}.")
     return key
