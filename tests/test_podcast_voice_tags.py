@@ -66,3 +66,11 @@ def test_thousand_euro_is_spoken_in_words():
     out = g.spoken_text("Bei zehn T€ und 16 T€ <sigh> bzw. 2 Mio. € oder 5 TEUR.")
     assert "zehn tausend Euro" in out and "sechzehn tausend Euro <sigh>" in out
     assert "zwei Millionen Euro" in out and "fünf tausend Euro" in out and "€" not in out
+
+
+def test_german_stage_directions_between_bars_become_tags():
+    from ragapp.podcast.schema import keep_known_tags
+    assert keep_known_tags("Zu viel Geld. |kurze Pause| Das kostet.") == "Zu viel Geld. <short pause> Das kostet."
+    assert keep_known_tags("Na ja |lacht| genau.") == "Na ja <laugh> genau."
+    assert keep_known_tags("Puh |(seufzt)| okay. |lange Pause| Weiter.") == "Puh <sigh> okay. <long pause> Weiter."
+    assert keep_known_tags("Das kostet |echt?| richtig viel |mhm|.") == "Das kostet |echt?| richtig viel |mhm|."

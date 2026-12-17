@@ -125,11 +125,27 @@ def clean_style(text: object) -> str:
     return text[:MAX_STYLE_CHARS].strip()
 
 
+# German stage directions the writing model sometimes puts between bars (|kurze Pause|): Gemini would read them aloud.
+STAGE = ((re.compile(r"lange\s+pause", re.I), "<long pause>"), (re.compile(r"pause", re.I), "<short pause>"),
+         (re.compile(r"lach", re.I), "<laugh>"), (re.compile(r"kicher|schmunzel|grins", re.I), "<chuckle>"),
+         (re.compile(r"seufz", re.I), "<sigh>"), (re.compile(r"atm|luft hol", re.I), "<breath>"))
+
+
+def stage_to_tag(match: "re.Match[str]") -> str:
+    inner = match.group(1)
+    for pattern, tag in STAGE:
+        if pattern.search(inner):
+            return f" {tag} "
+    return match.group(0)
+
+
 def keep_known_tags(text: str) -> str:
-    """For model output: unknown <…> tags would be spoken, so they go; |…| reactions stay."""
+    """For model output: unknown <…> tags would be spoken, so they go; |…| reactions stay, but German stage
+    directions like |kurze Pause| or |lacht| become the English tag."""
     def check(match: "re.Match[str]") -> str:
         tag = match.group(0)
         return tag if tag.startswith("|") or tag[1:-1].strip() in KNOWN_TAGS else " "
+    text = re.sub(r"\|\s*\(?([^|\n]{1,30}?)\)?\s*\|", stage_to_tag, text)
     text = re.sub(r"<[^<>\n]{0,40}>", check, text)
     return re.sub(r"\s+", " ", text).strip()
 
