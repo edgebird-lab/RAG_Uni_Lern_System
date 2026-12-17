@@ -30,6 +30,10 @@ TRIES = 4
 SEGMENT_PAUSE_S = 0.8
 PART_PAUSE_S = 0.25
 KEEP_PARTS_DAYS = 60
+# Without a language the model guesses it from the text and sometimes starts with an English accent (17.12.2026,
+# "Stell dir vor" sounded American). Google: accents are steered by a style prompt, so the first part says it too.
+LANGUAGE = "de-DE"
+ACCENT = "Hochdeutsch"
 
 
 def _key_file() -> Path:
@@ -93,12 +97,13 @@ def build_body(turns: list[Turn], names: dict[str, str]) -> dict:
     if unknown:
         raise PodcastError(f"Für {', '.join(unknown)} gibt es keine Gemini-Stimme.")
     parts: list[dict] = []
-    for turn in turns:
+    for index, turn in enumerate(turns):
         text = turn.text if len(used) > 1 else re.sub(r"\s*\|[^|\n]{1,30}\|", "", turn.text)   # nobody to react
         part: dict[str, Any] = {"text": spoken_text(text)}
         meta = {"speaker": names[turn.role]} if len(used) > 1 else {}
-        if getattr(turn, "style", ""):
-            meta["style"] = turn.style
+        style = ", ".join(x for x in (ACCENT if index == 0 else "", getattr(turn, "style", "")) if x)
+        if style:
+            meta["style"] = style
         if meta:
             part["speechMetadata"] = meta
         parts.append(part)
@@ -110,6 +115,7 @@ def build_body(turns: list[Turn], names: dict[str, str]) -> dict:
     else:
         speech = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
             {"speaker": names[r], "voiceConfig": voice(r)} for r in sorted(used)]}}
+    speech["languageCode"] = LANGUAGE
     return {"contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
 

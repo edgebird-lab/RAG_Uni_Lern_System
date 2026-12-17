@@ -57,7 +57,7 @@ def test_each_turn_names_its_speaker_and_voice():
 
 def test_one_speaker_and_unknown_name():
     body = g.build_body(TURNS[:1], NAMES)
-    assert "speechMetadata" not in body["contents"][0]["parts"][0]
+    assert body["contents"][0]["parts"][0]["speechMetadata"] == {"style": "Hochdeutsch"}     # no speaker when alone
     assert body["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Aoede"
     with pytest.raises(PodcastError, match="Unbekannt"):
         g.build_body(TURNS, {HOST: "Unbekannt", EXPERT: "Robin"})

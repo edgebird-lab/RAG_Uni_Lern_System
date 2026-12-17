@@ -11,11 +11,12 @@ NAMES = dict(DEFAULT_NAMES)
 def test_style_goes_into_speech_metadata_only_when_set():
     body = g.build_body([Turn(HOST, "Echt?", style="überrascht"), Turn(EXPERT, "Ja.")], NAMES)
     parts = body["contents"][0]["parts"]
-    assert parts[0]["speechMetadata"] == {"speaker": "Rosa", "style": "überrascht"}
+    assert parts[0]["speechMetadata"] == {"speaker": "Rosa", "style": "Hochdeutsch, überrascht"}
     assert parts[1]["speechMetadata"] == {"speaker": "Robin"}
     solo = g.build_body([Turn(EXPERT, "Hallo.", style="ruhig")], NAMES)["contents"][0]["parts"][0]
-    assert solo["speechMetadata"] == {"style": "ruhig"}
-    assert "speechMetadata" not in g.build_body([Turn(EXPERT, "Hallo.")], NAMES)["contents"][0]["parts"][0]
+    assert solo["speechMetadata"] == {"style": "Hochdeutsch, ruhig"}
+    second = g.build_body([Turn(EXPERT, "Hallo."), Turn(EXPERT, "Tschüss.")], NAMES)["contents"][0]["parts"]
+    assert second[0]["speechMetadata"] == {"style": "Hochdeutsch"} and "speechMetadata" not in second[1]
 
 
 def test_tags_survive_numbers_and_pronunciation_fixes():
@@ -24,9 +25,12 @@ def test_tags_survive_numbers_and_pronunciation_fixes():
     assert "drei" in text and "Es-Es-Ha" in text
 
 
-def test_old_bodies_are_unchanged_so_cached_parts_stay_valid():
-    turn = Turn(HOST, "Was sind 5 Prozent?")
-    assert g.build_body([turn], NAMES)["contents"][0]["parts"][0] == {"text": "Was sind fünf Prozent?"}
+def test_every_request_is_german_and_starts_with_the_accent_style():
+    body = g.build_body([Turn(HOST, "Was sind 5 Prozent?"), Turn(EXPERT, "Wenig.")], NAMES)
+    assert body["generationConfig"]["speechConfig"]["languageCode"] == "de-DE"
+    assert body["contents"][0]["parts"][0] == {"text": "Was sind fünf Prozent?",
+                                               "speechMetadata": {"speaker": "Rosa", "style": "Hochdeutsch"}}
+    assert body["contents"][0]["parts"][1]["speechMetadata"] == {"speaker": "Robin"}
 
 
 def test_tags_do_not_count_as_speaking_time():
