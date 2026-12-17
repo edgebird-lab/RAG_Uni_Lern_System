@@ -81,3 +81,6 @@ android/eval/goldset/.cache/
 android/eval/spike/*.vec
 android/eval/spike/kette*.log
 android/app/src/debug/assets/spike/corpus.json
+
+# Android-Signatur: Passwoerter, nie ins Repo
+android/keystore.properties

@@ -560,6 +560,13 @@ with card("player"):
                 file_name=f"{_active['title']}.{_dl_spec['ext']}", mime=_dl_spec["mime"],
                 use_container_width=True, key=f"audio_dl_go_{_active_id}_{_dl_format}")
 
+    # Ein Podcast hat zwei Stimmen; hier neu vertont, laese EINE Stimme alles samt Namen vor.
+    from ragapp.podcast import pipeline as _podcast
+    if _podcast.is_podcast(_active_id):
+        st.info("Das ist ein Podcast mit zwei Stimmen. Bearbeiten kannst du ihn auf der Seite 🎙️ Podcast.")
+        st.page_link("pages/19_🎙️_Podcast.py", label="Zum Podcast", icon="🎙️")
+        st.stop()
+
     _chaps = [p.strip() for p in (_active.get("script_text") or "").split("\n\n")
               if len(p.strip()) >= 40][:16]
     if _chaps:

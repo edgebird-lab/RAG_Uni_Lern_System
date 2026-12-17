@@ -575,6 +575,14 @@ class Settings:
     # der Nutzer kann die Datei jederzeit durch eine neue Aufnahme ersetzen,
     # die naechste Generierung nutzt automatisch die neue Version.
     AUDIO_REFERENCE_WAV: str = "data/voice/reference.wav"
+    # Zweite Stimme fuer den Podcast (Seite 19), gleiche Regeln wie oben.
+    PODCAST_SECOND_VOICE_WAV: str = "data/voice/rosa.wav"
+    # Vertonung des Podcasts: "gemini" (Google, Text verlaesst den Rechner) oder
+    # "chatterbox" (lokal, eigene Stimmen). Schluessel: data/gemini.key
+    PODCAST_ENGINE: str = "gemini"
+    PODCAST_GEMINI_MODEL: str = "gemini-3.8-flash-tts"
+    # Aufnahmen pro Tag (Gratis-Stufe von Google: 10). 0 = kein Limit anzeigen.
+    PODCAST_GEMINI_DAILY_LIMIT: int = 10
     # Wie viel Puffer (GB) zusaetzlich zum geschaetzten Modellbedarf frei sein
     # muss, bevor XTTS-v2 geladen wird (gleiche Vorsicht wie beim Vision-OCR-
     # Gate, siehe ragapp/ingestion/loaders.py::_vision_ocr_prepare).

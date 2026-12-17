@@ -68,6 +68,8 @@ PAGE_REGISTRY: list[dict] = [
      "target": "pages/7_📄_Zusammenfassung.py", "category": "Lernen"},
     {"key": "audio", "icon": "🎧", "title": "Audio-Übersicht", "subtitle": "Vorgelesen mit deiner Stimme",
      "target": "pages/15_🎧_Audio-Overview.py", "category": "Lernen"},
+    {"key": "podcast", "icon": "🎙️", "title": "Podcast", "subtitle": "Zwei Stimmen erklären deinen Stoff",
+     "target": "pages/19_🎙️_Podcast.py", "category": "Lernen"},
     {"key": "vortrag", "icon": "🎤", "title": "Vortrag", "subtitle": "Marp-Folien + Lernvideo",
      "target": "pages/17_🎤_Vortrag.py", "category": "Lernen"},
     {"key": "notizen", "icon": "🗒️", "title": "Notizen", "subtitle": "Eigene Gedanken",
@@ -124,7 +126,7 @@ _TEAL = {"accent": "#4FBFB8", "soft": "#DCF4F2", "name": "Türkis"}
 _MUTED = {"accent": "#A9A6D4", "soft": "#EAE9F7", "name": "Fliederblau"}
 _CORAL_KEYS = (
     "home", "chat", "lernen", "organisation", "lernplan", "notizen",
-    "dokumente", "zusammenfassung", "audio", "vortrag", "semesterplan",
+    "dokumente", "zusammenfassung", "audio", "podcast", "vortrag", "semesterplan",
     "skript",
 )
 _TEAL_KEYS = (
